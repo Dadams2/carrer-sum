@@ -1,6 +1,7 @@
 from scholarly import scholarly
 import requests
 import json
+import click
 
 class AcademicCareerSummarizer:
     def __init__(self, author_name: str, ollama_model: str = "llama3.1"):
@@ -122,20 +123,34 @@ Detailed Career Summary:"""
         :param filename: Output filename
         """
         summary = self.generate_career_summary()
-        with open(filename, 'w', encoding='utf-8') as f:
+        with open(f'reports/{filename}', 'w', encoding='utf-8') as f:
             f.write(summary)
         print(f"Career report saved to {filename}")
 
-def main():
-    # Example usage
-    author_name = "Tova Milo"  # Replace with desired academic
-    summarizer = AcademicCareerSummarizer(author_name)
+@click.command()
+@click.option('--max_papers', default=20, help='Maximum number of papers to retrieve')
+def main(max_papers):
+    with open('names.txt', 'r', encoding='utf-8') as file:
+        author_names = file.readlines()
     
-    # Fetch publications
-    publications = summarizer.fetch_publications()
-    
-    # Generate and save career summary
-    summarizer.save_career_report()
+    for author_name in author_names:
+        author_name = author_name.strip()
+        print(f"Generating report for {author_name}")
+        if not author_name:
+            continue
+        
+        summarizer = AcademicCareerSummarizer(author_name)
+        
+        # Fetch publications
+        summarizer.fetch_publications(max_papers)
+        
+        # Generate career summary
+        summary = summarizer.generate_career_summary()
+        
+        # Save the summary to a file
+        filename = f"{author_name.replace(' ', '_')}_career_report.md"
+        summarizer.save_career_report(filename)
+        click.echo(f"Career report for {author_name} saved to {filename}")
 
 if __name__ == "__main__":
     main()

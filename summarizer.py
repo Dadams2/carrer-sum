@@ -118,25 +118,18 @@ class AcademicCareerSummarizer:
         """Extract structured content from PDF with error handling"""
         try:
             full_text = extract_text(pdf_path)
-            sections = {
-                'abstract': self.find_section(full_text, ['abstract']),
-                'introduction': self.find_section(full_text, ['introduction']),
-                'conclusion': self.find_section(full_text, ['conclusion', 'discussion']),
-                'methods': self.find_section(full_text, ['method', 'methodology', 'experimental'])
-            }
-            return "\n".join(f"{k.upper()}:\n{v}" for k, v in sections.items() if v)
+            # sections = {
+            #     'abstract': self.find_section(full_text, ['abstract']),
+            #     'introduction': self.find_section(full_text, ['introduction']),
+            #     'conclusion': self.find_section(full_text, ['conclusion', 'discussion']),
+            #     'methods': self.find_section(full_text, ['method', 'methodology', 'experimental'])
+            # }
+            # return "\n".join(f"{k.upper()}:\n{v}" for k, v in sections.items() if v)
+            return full_text
         except Exception as e:
             self.logger.error(f"Error extracting text from {pdf_path}: {e}")
             return ""
 
-    def find_section(self, text: str, keywords: List[str]) -> str:
-        """Find section content based on keywords"""
-        text = text.lower()
-        for kw in keywords:
-            idx = text.find(kw)
-            if idx != -1:
-                return text[idx:idx+2000]
-        return ""
 
     def create_vector_store(self):
         """Create vector store from paper contents"""
@@ -245,6 +238,6 @@ class AcademicCareerSummarizer:
 # Example usage
 if __name__ == "__main__":
     summarizer = AcademicCareerSummarizer("Giuseppe Barca")
-    summarizer.fetch_publications(max_papers=15)
+    summarizer.fetch_publications(max_papers=5)
     summarizer.download_papers()
     summarizer.save_career_report()

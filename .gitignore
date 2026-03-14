@@ -10,6 +10,8 @@ wheels/
 .venv
 
 # Others
-*.txt
 reports/
 papers/
+*.log
+done.txt
+.DS_Store
